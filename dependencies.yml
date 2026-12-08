@@ -1,0 +1,84 @@
+# Campus Event Finder - dependencies
+# CSCE 3444 Software Engineering, Group 2
+#
+# Everything needed to build and run the app. Install it all with:
+#   Windows:        .\install-dependencies.ps1
+#   macOS / Linux:  ./install-dependencies.sh
+#
+# The install scripts read this file: the "runtime" minimums are checked, and
+# every package under "packages" must be present after installing.
+# Exact versions are pinned by server/package-lock.json and
+# client/package-lock.json (installed with "npm ci").
+
+project:
+  name: campus-event-finder
+  version: 1.0.0
+
+runtime:
+  node:
+    minimum: "22.13.0"      # needs the built-in node:sqlite module
+    recommended: "24 LTS"
+    tested: "24.22.1"
+    download: https://nodejs.org/en/download
+    windows_install: winget install --id OpenJS.NodeJS.LTS -e
+  npm:
+    minimum: "10.0.0"       # included with Node.js
+    tested: "11.19.1"
+
+# Not needed: no database server (SQLite is built into Node.js),
+# no Python, no C/C++ build tools.
+system:
+  os: [Windows 10, Windows 11, macOS 13+, Linux]
+  disk_mb: 60
+  ports:
+    app: 4000               # npm start
+    dev_client: 5173        # npm run dev:client (development only)
+  internet: only while installing
+
+packages:
+  server:                   # folder: server/  (Node.js + Express API)
+    dependencies:
+      - name: express
+        version: "^4.21.2"
+        locked: "4.22.3"
+        purpose: web server and REST API
+    dev_dependencies: []
+    total_installed: 68     # including sub-dependencies (exact list: server/package-lock.json)
+
+  client:                   # folder: client/  (React web app)
+    dependencies:
+      - name: react
+        version: "^18.3.1"
+        locked: "18.3.1"
+        purpose: user interface library
+      - name: react-dom
+        version: "^18.3.1"
+        locked: "18.3.1"
+        purpose: renders React in the browser
+      - name: react-router-dom
+        version: "^7.18.7"
+        locked: "7.18.7"
+        purpose: page navigation (7.18.7+ fixes known security advisories)
+    dev_dependencies:
+      - name: vite
+        version: "^6.0.7"
+        locked: "6.4.6"
+        purpose: development server and production build
+      - name: "@vitejs/plugin-react"
+        version: "^4.3.4"
+        locked: "4.7.0"
+        purpose: React support for Vite
+    total_installed: 70     # including sub-dependencies; the lockfile also lists
+                            # optional builds for other operating systems
+
+# Built into Node.js - nothing to download:
+builtin:
+  - node:sqlite             # database
+  - node:crypto             # password hashing (scrypt), token signing
+  - node:test               # automated tests
+
+browsers:
+  - Chrome / Edge (current and previous)
+  - Firefox (current and previous)
+  - Safari 16.4+
+  - Chrome on Android (current)
